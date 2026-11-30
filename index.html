@@ -23,7 +23,10 @@
   .yt iframe, .yt #player { position:absolute; inset:0; width:100%; height:100%; }
   .hint { font-size:.9rem; color:#5a6478; }
   .q { border:1px solid #dde3ee; border-radius:10px; padding:14px; margin-bottom:12px; }
-  .q p { margin:0 0 8px; font-weight:bold; }
+  .q .qt { margin:0 0 8px; font-weight:bold; }
+  .tb { border-collapse:collapse; margin:10px 0; font-weight:normal; }
+  .tb th, .tb td { border:1px solid #c5cfe0; padding:6px 14px; text-align:left; }
+  .tb th { background:#D9E2F3; color:#1F3864; }
   .q label { font-weight:normal; margin:6px 0; padding:8px 10px; border-radius:8px; background:var(--light); cursor:pointer; }
   .q label input { margin-right:8px; }
   .q.ok { border-color:var(--ok); } .q.ko { border-color:var(--ko); }
@@ -37,7 +40,7 @@
 <body>
 <header>
   <h1>Le mode d'une série statistique</h1>
-  <p>M109 Statistique · Classe inversée – ISTA Taza</p>
+  <p>M109 Statistique · Classe inversée </p>
 </header>
 
 <main>
@@ -46,15 +49,13 @@
     <h2>1. Identifiez-vous</h2>
     <label for="nom">Nom et prénom</label>
     <input type="text" id="nom" autocomplete="name" placeholder="Ex. : Alami Sara">
-    <label for="groupe">Groupe</label>
-    <input type="text" id="groupe" placeholder="Ex. : GE-101">
     <p class="err hidden" id="id-err">Merci d'indiquer votre nom et prénom.</p>
     <button id="btn-start">Commencer</button>
   </section>
 
   <!-- Étape 2 : vidéo -->
   <section class="card hidden" id="step-video">
-    <h2>2. Regardez la vidéo (4 min, avec le son)</h2>
+    <h2>2. Regardez la vidéo </h2>
     <div class="yt"><div id="player"></div></div>
     <p class="hint hidden" id="yt-err">La vidéo ne s'affiche pas ? <a id="yt-link" target="_blank" rel="noopener">Ouvrez-la sur YouTube</a>, puis revenez ici et cliquez sur « Afficher le quiz ».</p>
     <button class="secondary hidden" id="btn-showquiz" type="button">Afficher le quiz</button>
@@ -63,7 +64,7 @@
 
   <!-- Étape 3 : quiz -->
   <section class="card hidden" id="step-quiz">
-    <h2>3. Quiz : 7 questions</h2>
+    <h2>3. Quiz : 3 questions</h2>
     <form id="quiz"></form>
     <button id="btn-submit">Valider mes réponses</button>
     <button class="secondary" id="btn-rewatch" type="button">Revoir la vidéo</button>
@@ -75,7 +76,7 @@
     <h2>Votre résultat</h2>
     <div class="score" id="score"></div>
     <p id="send-status" class="hint"></p>
-    <p>Notez une question sur ce que vous n'avez pas compris : nous en parlerons en classe. Et venez avec votre téléphone !</p>
+    <p>Notez une question sur ce que vous n'avez pas compris : nous en parlerons en classe.</p>
   </section>
 </main>
 
@@ -88,39 +89,27 @@ const SHEET_URL = "https://script.google.com/macros/s/AKfycbyno053cXwFNioil4xlWh
 const YOUTUBE_ID = "ucqLOoeJj3k";
 
 const QUESTIONS = [
-  { q: "1. En statistique, le mode est…",
-    c: ["la moyenne des valeurs de la série", "la valeur du caractère qui a le plus grand effectif", "la valeur qui partage la série en deux"],
-    a: 1, e: "Le mode est la valeur (ou modalité) du caractère qui a le plus grand effectif." },
-  { q: "2. Notes obtenues à un contrôle : 8 ; 12 ; 14 ; 12 ; 10 ; 12 ; 9 ; 14. Le mode est…",
-    c: ["12", "14", "3"],
-    a: 0, e: "12 apparaît 3 fois : c'est la note la plus représentée. 3 est son effectif, pas le mode." },
-  { q: "3. Nombre d'enfants : 0 → 15 familles ; 1 → 35 ; 2 → 50 ; 3 → 20. Le mode est…",
-    c: ["50", "3 enfants", "2 enfants"],
-    a: 2, e: "Le plus grand effectif est 50, il correspond à 2 enfants : Mo = 2 enfants." },
-  { q: "4. Âge des clients : [20 ; 30[ → 12 ; [30 ; 40[ → 25 ; [40 ; 50[ → 25 ; [50 ; 60[ → 8. Cette série…",
-    c: ["a une seule classe modale : [30 ; 40[", "a deux classes modales : [30 ; 40[ et [40 ; 50[, elle est bimodale", "n'a pas de mode"],
-    a: 1, e: "Deux classes ont le même plus grand effectif (25) : la série est bimodale." },
-  { q: "5. Mode de paiement des clients : espèces 45 ; carte bancaire 70 ; chèque 15. Le mode est…",
-    c: ["carte bancaire", "70", "espèces"],
-    a: 0, e: "Mo = carte bancaire (70 est son effectif). Le mode existe aussi pour un caractère qualitatif." },
-  { q: "6. Pour le caractère « type de restauration préféré », peut-on calculer une moyenne ?",
-    c: ["Oui", "Non, c'est un caractère qualitatif : on utilise le mode"],
-    a: 1, e: "Les modalités sont des mots : pas de moyenne possible, le mode est l'indicateur adapté." },
-  { q: "7. Le mode est une caractéristique…",
-    c: ["de position (de tendance centrale)", "de dispersion", "de concentration"],
-    a: 0, e: "Comme la moyenne et la médiane, le mode est une caractéristique de position." }
+  { q: "1. Un formateur a relevé les notes obtenues à un contrôle :<br>8 ; 12 ; 14 ; 12 ; 10 ; 12 ; 9 ; 14<br>Quel est le mode de cette série ?",
+    c: ["14", "12", "3"],
+    a: 1, e: "12 apparaît 3 fois : c'est la note la plus représentée. 3 est son effectif, ce n'est pas le mode." },
+  { q: "2. Le mode est une caractéristique…",
+    c: ["de position", "de dispersion", "de concentration"],
+    a: 0, e: "Comme la moyenne et la médiane, le mode est une caractéristique (un paramètre) de position." },
+  { q: "3. Une boutique a noté, pendant une semaine, le moyen de paiement utilisé par chacun de ses 130 clients :<table class=\"tb\"><tr><th>Moyen de paiement</th><th>Nombre de clients</th></tr><tr><td>Espèces</td><td>45</td></tr><tr><td>Carte bancaire</td><td>70</td></tr><tr><td>Chèque</td><td>15</td></tr><tr><td><b>Total</b></td><td><b>130</b></td></tr></table>Quel est le mode de cette série ?",
+    c: ["la carte bancaire", "70", "les espèces"],
+    a: 0, e: "La carte bancaire a été utilisée le plus souvent (70 clients) : Mo = carte bancaire. 70 est l'effectif, ce n'est pas le mode." }
 ];
 /* ========================================================= */
 
 const $ = id => document.getElementById(id);
 const show = id => $(id).classList.remove("hidden");
 const hide = id => $(id).classList.add("hidden");
-let eleve = { nom: "", groupe: "" };
+let eleve = { nom: "" };
 
 // Construire le quiz
 $("quiz").innerHTML = QUESTIONS.map((item, i) => `
   <div class="q" id="q${i}">
-    <p>${item.q}</p>
+    <div class="qt">${item.q}</div>
     ${item.c.map((txt, j) => `<label><input type="radio" name="r${i}" value="${j}">${txt}</label>`).join("")}
     <div class="fb hidden" id="fb${i}"></div>
   </div>`).join("");
@@ -128,7 +117,6 @@ $("quiz").innerHTML = QUESTIONS.map((item, i) => `
 // Étape 1
 $("btn-start").onclick = () => {
   eleve.nom = $("nom").value.trim();
-  eleve.groupe = $("groupe").value.trim();
   if (!eleve.nom) { show("id-err"); return; }
   hide("id-err"); hide("step-id"); show("step-video");
   if (player && player.playVideo) player.playVideo();
@@ -199,7 +187,7 @@ function envoyer(score, reps) {
   const st = $("send-status");
   if (!SHEET_URL) { st.textContent = "Résultat affiché (enregistrement non configuré)."; return; }
   const data = {
-    nom: eleve.nom, groupe: eleve.groupe, score: score, total: QUESTIONS.length,
+    nom: eleve.nom, score: score, total: QUESTIONS.length,
     reponses: reps.map((r, i) => (r === QUESTIONS[i].a ? "juste" : "faux : " + QUESTIONS[i].c[r]))
   };
   st.textContent = "Envoi de votre résultat…";
